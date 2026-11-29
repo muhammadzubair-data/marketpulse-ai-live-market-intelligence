@@ -131,3 +131,10 @@ def test_zero_volatility_no_crash_and_ma50():
 def test_report_csv_provenance():
     out = report_csv(analyze(sample()), 'BTCUSDT', 'Binance Spot', 'USDT')
     assert 'provider=Binance Spot' in out and 'time,close' in out.replace('"', '')
+
+
+def test_fallback_records_primary_error():
+    def bad(sym): raise ProviderError('blocked')
+    good = lambda sym: pd.DataFrame({'time': pd.date_range('2025-01-01', periods=3, freq='min', tz='UTC'),
+                                     'open': 1., 'high': 1., 'low': 1., 'close': 1., 'volume': 1.})
+    assert fetch('BTCUSDT', [('A', 'USDT', bad), ('B', 'USD', good)]).errors == ['A: blocked']
