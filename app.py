@@ -25,13 +25,18 @@ st.sidebar.markdown('[ZubairLabs](https://zubairlabs.com)')
 st.markdown(f"""
 <style>
 .stApp {{background:{T['bg']};color:{T['text']}}}
+[data-testid=stHeader] {{background:{T['bg']}}}
+[data-testid=stSidebar] label, [data-testid=stSidebar] p, [data-testid=stSidebar] span, [data-testid=stWidgetLabel] p,
+.stMarkdown, .stCaption, [data-testid=stCaptionContainer], h1, h2, h3 {{color:{T['text']}}}
+[data-testid=stSidebar] [data-baseweb=select] span, [data-testid=stSidebar] [data-baseweb=select] div {{color:#0f172a}}
+[data-testid=stSidebar] a, .stMarkdown a {{color:{T['acc']}}}
 [data-testid=stSidebar] {{background:{T['card']}}}
 .hero {{background:linear-gradient(120deg,{T['card']},{T['bg']});border:1px solid {T['grid']};
   border-radius:14px;padding:18px 22px;margin-bottom:14px}}
 .hero h1 {{margin:0;font-size:1.8rem;color:{T['text']}}} .hero p {{margin:4px 0 0;color:{T['mute']}}}
 .kpi {{background:{T['card']};border:1px solid {T['grid']};border-radius:12px;padding:14px 16px}}
 .kpi .l {{color:{T['mute']};font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}}
-.kpi .v {{font-size:1.55rem;font-weight:700;color:{T['text']}}} .kpi .s {{font-size:.8rem;color:{T['mute']}}}
+.kpi .v {{font-size:clamp(1rem,1.7vw,1.45rem);font-weight:700;color:{T['text']};white-space:nowrap}} .kpi .s {{font-size:.8rem;color:{T['mute']}}}
 .badge {{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;margin-right:6px}}
 .b-live {{background:{T['up']}22;color:{T['up']}}} .b-delayed {{background:#f59e0b22;color:#f59e0b}}
 .b-closed {{background:{T['acc']}22;color:{T['acc']}}}
