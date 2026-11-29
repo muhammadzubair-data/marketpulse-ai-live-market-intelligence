@@ -108,8 +108,13 @@ def fetch_binance(symbol, session=None, now_ms=None, sleep=time.sleep):
 
 def fetch_coinbase(symbol, session=None, now_ms=None, sleep=time.sleep):
     url = COINBASE_URL.format(product=COINBASE_PRODUCTS[symbol])
-    rows = _get_json(url, {'granularity': 60}, session, sleep)
-    return parse_coinbase(rows, now_ms or int(time.time() * 1000))
+    now_ms = now_ms or int(time.time() * 1000)
+    # Coinbase's CDN caches identical URLs for up to 5 minutes (max-age=300). An explicit,
+    # per-request start/end window changes the URL so the response reflects the latest candles.
+    iso = lambda ms: pd.to_datetime(ms, unit='ms', utc=True).strftime('%Y-%m-%dT%H:%M:%SZ')
+    params = {'granularity': 60, 'start': iso(now_ms - 240 * 60_000), 'end': iso(now_ms)}
+    rows = _get_json(url, params, session, sleep)
+    return parse_coinbase(rows, now_ms)
 
 
 PROVIDERS: list[tuple[str, str, Callable]] = [

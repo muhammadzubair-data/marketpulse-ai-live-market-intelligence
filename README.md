@@ -45,7 +45,7 @@ flowchart LR
 | Provider | Endpoint | Used for |
 |---|---|---|
 | Binance Spot | `GET https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=240` | Primary: last 240 one-minute candles |
-| Coinbase Exchange | `GET https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60` | Fallback: last ~300 one-minute candles |
+| Coinbase Exchange | `GET https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=…&end=…` | Fallback: last 240 one-minute candles. An explicit start/end window is sent because Coinbase's CDN caches identical URLs for up to 5 minutes |
 
 Internal API (`core.py`): `fetch(symbol) -> Result(data, provider, quote, fetched_at)`, `analyze(df)`, `freshness(df)`, `report_csv(...)`.
 Provider terms apply; check each provider's API terms before commercial use.
@@ -70,7 +70,7 @@ streamlit run app.py
 ```
 
 ## Automated testing
-`python -m pytest -q` runs 21 deterministic tests with no network access: return, MA, volatility and anomaly maths, look-ahead safety, input validation, Binance and Coinbase payload parsing, closed-candle filtering, retry limits, `Retry-After` handling, region-block handling, provider fallback, no-synthetic-data guarantee, freshness flags, CSV provenance, and Streamlit `AppTest` rendering for both success and failure paths. Latest CI status is shown by the badge above.
+`python -m pytest -q` runs 23 deterministic tests with no network access: return, MA, volatility and anomaly maths, look-ahead safety, input validation, Binance and Coinbase payload parsing, closed-candle filtering, retry limits, `Retry-After` handling, region-block handling, provider fallback, no-synthetic-data guarantee, freshness flags, CSV provenance, and Streamlit `AppTest` rendering for both success and failure paths. Latest CI status is shown by the badge above.
 
 ## Deployment
 Streamlit Community Cloud, Python 3.11, main file `app.py`. Verify that at least one provider is reachable from the deployment region.
