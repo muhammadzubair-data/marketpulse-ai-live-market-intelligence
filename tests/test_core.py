@@ -138,3 +138,12 @@ def test_fallback_records_primary_error():
     good = lambda sym: pd.DataFrame({'time': pd.date_range('2025-01-01', periods=3, freq='min', tz='UTC'),
                                      'open': 1., 'high': 1., 'low': 1., 'close': 1., 'volume': 1.})
     assert fetch('BTCUSDT', [('A', 'USDT', bad), ('B', 'USD', good)]).errors == ['A: blocked']
+
+
+def test_coinbase_request_window_defeats_cdn_cache():
+    seen = []
+    class S2(Sess):
+        def get(self, url, params=None, **k):
+            seen.append(params); return Resp(200, [[1_700_000_000, 99, 101, 100, 100, 3]])
+    fetch_coinbase('BTCUSDT', S2(), NOW)
+    assert seen[0]['granularity'] == 60 and seen[0]['start'] < seen[0]['end'] and seen[0]['end'].endswith('Z')
