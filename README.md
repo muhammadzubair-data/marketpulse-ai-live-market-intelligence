@@ -6,10 +6,12 @@
   <img alt="Streamlit" src="https://img.shields.io/badge/built%20with-Streamlit-FF4B4B?logo=streamlit&logoColor=white">
   <img alt="Plotly" src="https://img.shields.io/badge/charts-Plotly-3F4F75?logo=plotly&logoColor=white">
   <img alt="No paid APIs" src="https://img.shields.io/badge/APIs-free%20%26%20public-22c55e">
-  <!-- LIVE_DEMO_BADGE -->
+  <a href="https://marketpulse-ai-zubairlabs.streamlit.app/"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white"></a>
 </p>
 
 # MarketPulse AI | ZubairLabs
+
+**Live demo: [marketpulse-ai-zubairlabs.streamlit.app](https://marketpulse-ai-zubairlabs.streamlit.app/)**
 
 **Near-real-time cryptocurrency analytics** built on public exchange candle data. The app **polls** public REST endpoints on a configurable interval while a dashboard session is open. It is **not** a continuous WebSocket stream and not a persistent backend service. No credentials, no paid APIs, no trading.
 
@@ -22,6 +24,16 @@
 - **Freshness handling:** last successful update time, stale-data warning after 180 s, and, on provider failure, the last real data fetched is shown clearly marked as not live.
 - **Configurable auto-refresh** (15 / 30 / 60 / 120 s), dark and light themes, responsive layout.
 - **Downloadable CSV report** with provenance header (symbol, provider, quote currency, timestamp).
+
+## Screenshots
+Captured from the deployed app on 29 Nov 2026. Binance returned HTTP 451 from the Streamlit Cloud region, so these show the labelled Coinbase fallback.
+
+![Bitcoin dashboard, dark theme](assets/screenshots/01-desktop-dark-bitcoin.jpg)
+![Candlestick, moving averages and volume](assets/screenshots/02-candlestick-volume.jpg)
+![Anomaly table and CSV export](assets/screenshots/03-anomalies-export.jpg)
+![Ethereum, dark theme](assets/screenshots/04-ethereum-dark.jpg)
+![Solana, light theme](assets/screenshots/05-solana-light.jpg)
+<p align="center"><img src="assets/screenshots/06-mobile-width.jpg" alt="Mobile-width layout" width="360"></p>
 
 ## Architecture
 ```mermaid
@@ -73,7 +85,7 @@ streamlit run app.py
 `python -m pytest -q` runs 23 deterministic tests with no network access: return, MA, volatility and anomaly maths, look-ahead safety, input validation, Binance and Coinbase payload parsing, closed-candle filtering, retry limits, `Retry-After` handling, region-block handling, provider fallback, no-synthetic-data guarantee, freshness flags, CSV provenance, and Streamlit `AppTest` rendering for both success and failure paths. Latest CI status is shown by the badge above.
 
 ## Deployment
-Streamlit Community Cloud, Python 3.11, main file `app.py`. Verify that at least one provider is reachable from the deployment region.
+Deployed on Streamlit Community Cloud (Python 3.11, main file `app.py`) at https://marketpulse-ai-zubairlabs.streamlit.app/. On Streamlit Cloud, Binance currently answers HTTP 451 (region restriction), so the app serves Coinbase Exchange data and says so on screen. Verify that at least one provider is reachable from your deployment region.
 
 ## Known limitations
 - Polling, not streaming; data is as fresh as the last successful poll plus provider latency.
