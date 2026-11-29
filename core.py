@@ -6,7 +6,7 @@ synthesised: if every provider fails, ProviderError is raised.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 import pandas as pd
@@ -38,6 +38,7 @@ class Result:
     provider: str
     quote: str
     fetched_at: pd.Timestamp
+    errors: list = field(default_factory=list)  # failures of providers tried earlier
 
 
 def _get_json(url, params, session=None, sleep=time.sleep):
@@ -124,7 +125,7 @@ def fetch(symbol, providers=None):
     errors = []
     for name, quote, fn in (providers or PROVIDERS):
         try:
-            return Result(fn(symbol), name, quote, pd.Timestamp.now(tz='UTC'))
+            return Result(fn(symbol), name, quote, pd.Timestamp.now(tz='UTC'), errors)
         except ProviderError as e:
             errors.append(f'{name}: {e}')
     raise ProviderError(' | '.join(errors))

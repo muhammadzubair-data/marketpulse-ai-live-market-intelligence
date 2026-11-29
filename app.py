@@ -30,6 +30,8 @@ st.markdown(f"""
 .stMarkdown, .stCaption, [data-testid=stCaptionContainer], h1, h2, h3 {{color:{T['text']}}}
 [data-testid=stSidebar] [data-baseweb=select] span, [data-testid=stSidebar] [data-baseweb=select] div {{color:#0f172a}}
 [data-testid=stSidebar] a, .stMarkdown a {{color:{T['acc']}}}
+.stDownloadButton button {{background:{T['card']};border:1px solid {T['acc']}}}
+.stDownloadButton button, .stDownloadButton button p {{color:{T['text']}}}
 [data-testid=stSidebar] {{background:{T['card']}}}
 .hero {{background:linear-gradient(120deg,{T['card']},{T['bg']});border:1px solid {T['grid']};
   border-radius:14px;padding:18px 22px;margin-bottom:14px}}
@@ -51,7 +53,7 @@ st.markdown("""<div class="hero"><h1>MarketPulse AI</h1>
 @st.cache_data(ttl=20, show_spinner=False)
 def cached_fetch(sym):
     r = fetch(sym)
-    return r.data, r.provider, r.quote, r.fetched_at
+    return r.data, r.provider, r.quote, r.fetched_at, r.errors
 
 
 def kpi(col, label, value, sub=''):
@@ -63,15 +65,15 @@ def kpi(col, label, value, sub=''):
 def dashboard():
     last_ok = st.session_state.get('last_ok', {})
     try:
-        raw, provider, quote, fetched_at = cached_fetch(symbol)
-        st.session_state.setdefault('last_ok', {})[symbol] = (raw, provider, quote, fetched_at)
+        raw, provider, quote, fetched_at, notes = cached_fetch(symbol)
+        st.session_state.setdefault('last_ok', {})[symbol] = (raw, provider, quote, fetched_at, notes)
         err = None
     except (ProviderError, ValueError) as e:
         err = str(e)
         if symbol not in last_ok:
             st.error(f'Live feed unavailable: {err}. No synthetic fallback is shown.')
             return
-        raw, provider, quote, fetched_at = last_ok[symbol]
+        raw, provider, quote, fetched_at, notes = last_ok[symbol]
     d = analyze(raw)
     age, stale = freshness(d)
     last = d.iloc[-1]
@@ -88,6 +90,8 @@ def dashboard():
                 f'Source: {provider} ({quote}) · last successful update {fetched_at:%H:%M:%S} UTC '
                 f'· latest candle {last.time:%H:%M} UTC · refresh every {refresh}s', unsafe_allow_html=True)
 
+    if notes:
+        st.caption('Fallback in use. Earlier provider failed: ' + '; '.join(notes))
     ret = last.return_pct
     chg = (last.close / d.close.iloc[0] - 1) * 100
     c = st.columns(5)
@@ -112,12 +116,12 @@ def dashboard():
                       xaxis_rangeslider_visible=False, legend=dict(orientation='h', y=1.06),
                       paper_bgcolor=T['card'], plot_bgcolor=T['card'])
     fig.update_xaxes(gridcolor=T['grid']); fig.update_yaxes(gridcolor=T['grid'])
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(fig, width='stretch', theme=None)
 
     v = go.Figure(go.Scatter(x=d.time, y=d.volatility, line=dict(color=T['acc'])))
     v.update_layout(template=T['tpl'], title='Rolling 30-minute return volatility (%)', height=280,
                     margin=dict(l=10, r=10, t=40, b=10), paper_bgcolor=T['card'], plot_bgcolor=T['card'])
-    st.plotly_chart(v, width='stretch')
+    st.plotly_chart(v, width='stretch', theme=None)
 
     st.subheader('Unusual returns')
     if an.empty:
